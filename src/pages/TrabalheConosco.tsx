@@ -61,29 +61,31 @@ export const TrabalheConosco: React.FC = () => {
           </div>
 
           {/* BENEFÍCIOS DIREITA */}
-          <div className="min-w-0 lg:col-span-5 lg:self-start lg:sticky lg:top-32">
-            <div className="rounded-3xl bg-zinc-950 text-white p-7 sm:p-10">
-              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500">
-                Carreira na Quattro
-              </span>
-              <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold leading-[1.12] tracking-tight">
-                Por que trabalhar <span className="text-amber-500">com a gente</span>
-              </h2>
+          <div className="min-w-0 lg:col-span-5 lg:self-start lg:sticky lg:top-32 lg:pl-6">
+            <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-600">
+              Carreira na Quattro
+            </span>
+            <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold leading-[1.12] tracking-tight text-zinc-950">
+              Por que trabalhar<br />com a gente
+            </h2>
 
-              <ol className="mt-8 divide-y divide-white/10">
-                {BENEFICIOS.map((b, idx) => (
-                  <li key={b.titulo} className="flex items-baseline gap-5 py-5 first:pt-0 last:pb-0">
-                    <span className="w-9 shrink-0 text-2xl font-extrabold tabular-nums text-amber-500/90">
-                      {String(idx + 1).padStart(2, '0')}
-                    </span>
-                    <div className="min-w-0">
-                      <h3 className="text-lg font-bold leading-snug">{b.titulo}</h3>
-                      <p className="mt-0.5 text-sm text-zinc-400 font-sans">{b.desc}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </div>
+            <ol className="mt-8 divide-y divide-zinc-200">
+              {BENEFICIOS.map((b, idx) => (
+                <li key={b.titulo} className="flex items-baseline gap-5 py-5 first:pt-0">
+                  <span className="w-9 shrink-0 text-2xl font-extrabold tabular-nums text-amber-500">
+                    {String(idx + 1).padStart(2, '0')}
+                  </span>
+                  <div className="min-w-0">
+                    <h3 className="text-lg font-bold leading-snug text-zinc-950">{b.titulo}</h3>
+                    <p className="mt-0.5 text-sm text-zinc-600 font-sans">{b.desc}</p>
+                  </div>
+                </li>
+              ))}
+            </ol>
+
+            <p className="mt-2 pt-6 border-t border-zinc-200 text-sm text-zinc-600 font-sans leading-relaxed">
+              Não encontrou uma vaga para você? Envie seu currículo para o <strong className="text-zinc-950 font-semibold">Banco de Talentos</strong> e fale com a gente quando surgir a oportunidade.
+            </p>
           </div>
 
         </div>
