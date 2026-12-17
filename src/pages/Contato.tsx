@@ -87,48 +87,41 @@ export const Contato: React.FC = () => {
               </h2>
             </div>
 
-            <div className="flex-1 flex flex-col justify-between gap-3">
+            <dl className="mt-6 flex-1 flex flex-col justify-between divide-y divide-zinc-200 border-y border-zinc-200">
               {CANAIS_DIRETOS.map((canal, idx) => {
                 const CanalIcon = canal.icon;
                 return (
-                  <div 
-                    key={idx}
-                    className="p-4 sm:p-5 bg-white border border-zinc-200/80 rounded-2xl flex items-center gap-4 hover:border-amber-500/50 hover:shadow-md transition-all duration-300 shadow-xs flex-1"
-                  >
-                    <div className="p-2.5 bg-amber-500/10 border border-amber-500/20 rounded-xl text-amber-600 shrink-0">
-                      <CanalIcon className="w-5 h-5" />
-                    </div>
-
-                    <div className="space-y-0.5">
-                      <span className="text-[10px] font-bold uppercase tracking-wider text-zinc-400 block font-['Montserrat']">
-                        {canal.titulo}
-                      </span>
-                      
+                  <div key={idx} className="flex-1 flex flex-col justify-center py-5 sm:py-6">
+                    <dt className="flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.15em] text-amber-600 font-['Montserrat']">
+                      <CanalIcon className="w-4 h-4" strokeWidth={2.2} />
+                      {canal.titulo}
+                    </dt>
+                    <dd className="mt-1.5">
                       {canal.href ? (
-                        <a 
-                          href={canal.href} 
-                          target="_blank" 
+                        <a
+                          href={canal.href}
+                          target="_blank"
                           rel="noopener noreferrer"
-                          className="text-xs sm:text-sm font-bold text-zinc-950 hover:text-amber-600 transition-colors block font-['Montserrat'] leading-snug"
+                          className="group inline-flex items-center gap-2 text-base sm:text-xl xl:text-2xl font-extrabold [overflow-wrap:anywhere] text-zinc-950 hover:text-amber-600 transition-colors font-['Montserrat'] leading-snug break-words"
                         >
                           {canal.info}
+                          <ArrowRight className="w-5 h-5 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
                         </a>
                       ) : (
-                        <p className="text-xs sm:text-sm font-bold text-zinc-950 font-['Montserrat'] leading-snug">
+                        <p className="text-base sm:text-xl xl:text-2xl font-extrabold [overflow-wrap:anywhere] text-zinc-950 font-['Montserrat'] leading-snug">
                           {canal.info}
                         </p>
                       )}
-
                       {canal.sub && (
-                        <p className="text-[11px] text-zinc-500 font-sans leading-normal">
+                        <p className="mt-1 text-sm text-zinc-500 font-sans leading-normal">
                           {canal.sub}
                         </p>
                       )}
-                    </div>
+                    </dd>
                   </div>
                 );
               })}
-            </div>
+            </dl>
           </div>
 
         </div>
