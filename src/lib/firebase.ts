@@ -89,11 +89,23 @@ export type CandidaturaData = Omit<Candidatura, 'id' | 'createdAt' | 'curriculoU
  * lista fechada de campos, tamanhos máximos espelhados em firestore.rules e
  * storage.rules.
  */
+// Alguns navegadores/sistemas entregam o arquivo sem tipo (File.type vazio),
+// o que faz o Storage recusar o envio. Deduz o tipo pela extensão.
+const tipoDoCurriculo = (f: File): string => {
+  if (f.type) return f.type;
+  const ext = f.name.split('.').pop()?.toLowerCase();
+  if (ext === 'pdf') return 'application/pdf';
+  if (ext === 'doc') return 'application/msword';
+  if (ext === 'docx') return 'application/vnd.openxmlformats-officedocument.wordprocessingml.document';
+  return 'application/pdf';
+};
+
 const salvarNoProprio = async (data: CandidaturaData): Promise<boolean> => {
   try {
-    const caminho = `curriculos/${Date.now()}_${data.curriculo.name}`;
+    const nomeArquivo = data.curriculo.name.replace(/[^\w.\-]+/g, '_');
+    const caminho = `curriculos/${Date.now()}_${nomeArquivo}`;
     const storageRef = ref(storage, caminho);
-    await uploadBytes(storageRef, data.curriculo, { contentType: data.curriculo.type });
+    await uploadBytes(storageRef, data.curriculo, { contentType: tipoDoCurriculo(data.curriculo) });
     const curriculoUrl = await getDownloadURL(storageRef);
 
     const payload: Record<string, unknown> = {
@@ -111,7 +123,7 @@ const salvarNoProprio = async (data: CandidaturaData): Promise<boolean> => {
     await addDoc(collection(db, 'candidaturas'), payload);
     return true;
   } catch (error) {
-    console.error('Erro ao salvar candidatura no Firestore:', error);
+    console.error('Erro ao salvar candidatura no Firestore:', (error as { code?: string })?.code, error);
     return false;
   }
 };
@@ -120,12 +132,12 @@ const salvarNoProprio = async (data: CandidaturaData): Promise<boolean> => {
  * Cópia da candidatura para o Banco de Currículos do Quattro Conecta (RH).
  * Falhar aqui nunca deve impedir o envio da candidatura: erros só vão ao console.
  */
-const enviarParaConecta = async (data: CandidaturaData): Promise<void> => {
+const enviarParaConecta = async (data: CandidaturaData): Promise<boolean> => {
   try {
     const nomeSeguro = data.curriculo.name.replace(/[^\w.\-]+/g, '_');
     const caminho = `curriculos_recebidos_site/${Date.now()}_${Math.random().toString(36).slice(2, 10)}${Math.random().toString(36).slice(2, 10)}_${nomeSeguro}`;
     const storageRef = ref(storageConecta, caminho);
-    await uploadBytes(storageRef, data.curriculo, { contentType: data.curriculo.type });
+    await uploadBytes(storageRef, data.curriculo, { contentType: tipoDoCurriculo(data.curriculo) });
     const arquivoUrl = await getDownloadURL(storageRef);
 
     const novo = await addDoc(collection(dbConecta, 'curriculos_recebidos_site'), {
@@ -145,17 +157,21 @@ const enviarParaConecta = async (data: CandidaturaData): Promise<void> => {
     });
     // Avisa o Conecta para importar e ler o currículo agora (falha silenciosa: o RH também importa depois)
     fetch('https://conecta.quattrocompany.com.br/api/curriculos/processar-site', { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain' }, body: JSON.stringify({ id: novo.id }), keepalive: true }).catch(() => {});
+    return true;
   } catch (error) {
-    console.error('Erro ao enviar candidatura ao Quattro Conecta:', error);
+    console.error('Erro ao enviar candidatura ao Quattro Conecta:', (error as { code?: string })?.code, error);
+    return false;
   }
 };
 
 /**
  * Salva a candidatura no Firebase do site (painel /admin) e, em paralelo,
  * envia uma cópia ao Banco de Currículos do Quattro Conecta.
- * O retorno depende só do salvamento no próprio site.
+ * Retorna true se pelo menos uma das gravações funcionou.
  */
 export const saveCandidatura = async (data: CandidaturaData): Promise<boolean> => {
-  const [ok] = await Promise.all([salvarNoProprio(data), enviarParaConecta(data)]);
-  return ok;
+  const [ok, okConecta] = await Promise.all([salvarNoProprio(data), enviarParaConecta(data)]);
+  // Basta uma das duas gravações: o RH recebe pelo Quattro Conecta mesmo que
+  // as regras do Firebase do site ainda não tenham sido publicadas.
+  return ok || okConecta;
 };

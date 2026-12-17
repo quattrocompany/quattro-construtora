@@ -12,6 +12,7 @@ const AREAS_INTERESSE = [
   { value: 'Comercial & Marketing', label: 'Comercial & Marketing' },
   { value: 'Compras/Suprimentos', label: 'Compras/Suprimentos' },
   { value: 'Engenharia & Obra', label: 'Engenharia & Obra' },
+  { value: 'Fiscal', label: 'Fiscal' },
   { value: 'Orçamento & Planejamento', label: 'Orçamento & Planejamento' },
   { value: 'Recursos Humanos', label: 'Recursos Humanos' },
   { value: 'Segurança do Trabalho', label: 'Segurança do Trabalho' },
