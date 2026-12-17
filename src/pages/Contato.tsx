@@ -102,18 +102,18 @@ export const Contato: React.FC = () => {
                           href={canal.href}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group inline-flex items-center gap-2 text-base sm:text-xl xl:text-2xl font-extrabold [overflow-wrap:anywhere] text-zinc-950 hover:text-amber-600 transition-colors font-['Montserrat'] leading-snug break-words"
+                          className="group inline-flex items-center gap-2 text-sm sm:text-base xl:text-lg font-extrabold [overflow-wrap:anywhere] text-zinc-950 hover:text-amber-600 transition-colors font-['Montserrat'] leading-snug break-words"
                         >
                           {canal.info}
                           <ArrowRight className="w-5 h-5 shrink-0 opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all" />
                         </a>
                       ) : (
-                        <p className="text-base sm:text-xl xl:text-2xl font-extrabold [overflow-wrap:anywhere] text-zinc-950 font-['Montserrat'] leading-snug">
+                        <p className="text-sm sm:text-base xl:text-lg font-extrabold [overflow-wrap:anywhere] text-zinc-950 font-['Montserrat'] leading-snug">
                           {canal.info}
                         </p>
                       )}
                       {canal.sub && (
-                        <p className="mt-1 text-sm text-zinc-500 font-sans leading-normal">
+                        <p className="mt-1 text-xs text-zinc-500 font-sans leading-normal">
                           {canal.sub}
                         </p>
                       )}

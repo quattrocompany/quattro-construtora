@@ -201,7 +201,7 @@ export const DEFAULT_CONTATO_INFO = {
   comercialEmail: 'contato@quattroconstrutora.com.br',
   enderecoLinha1: 'Al. Rio Negro, 503 - Conj 907',
   enderecoLinha2: 'Alphaville Industrial – Barueri / SP - CEP 06454-000',
-  horario: 'Seg a Qui: 08h às 18h | Sex: 08h às 17h',
+  horario: 'Seg a Qui: 8h30 às 17h54 | Sex: 8h06 às 17h30',
 };
 
 export type ContatoInfo = typeof DEFAULT_CONTATO_INFO;
