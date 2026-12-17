@@ -71,6 +71,7 @@ export interface Candidatura {
   areaInteresse: string;
   vagaId?: string;
   vagaTitulo?: string;
+  respostasVaga?: { id: string; pergunta: string; resposta: string }[];
   mensagem?: string;
   curriculoUrl: string;
   curriculoNome?: string;
@@ -151,6 +152,7 @@ const enviarParaConecta = async (data: CandidaturaData): Promise<boolean> => {
       termoAceito: data.termoAceito === true,
       vagaId: cut(data.vagaId || '', 40),
       vagaTitulo: cut(data.vagaTitulo || '', 200),
+      respostasVaga: (data.respostasVaga || []).slice(0, 6).map((r) => ({ id: cut(r.id, 10), pergunta: cut(r.pergunta, 300), resposta: cut(r.resposta, 1000) })),
       origem: 'site_quattro_construtora',
       status: 'pendente_processamento',
       criadoEm: serverTimestamp(),

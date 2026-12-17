@@ -38,7 +38,11 @@ export const CareerForm: React.FC = () => {
     termoAceito: false,
   });
   const [vagas, setVagas] = useState<VagaDivulgada[]>([]);
+  const [respostas, setRespostas] = useState<Record<string, string>>({});
   useEffect(() => { listarVagasDivulgadas('construtora').then(setVagas); }, []);
+  const vagaSelecionada = useMemo(() => vagas.find((v) => v.id === formData.vagaId), [vagas, formData.vagaId]);
+  const perguntasVaga = vagaSelecionada?.perguntas ?? [];
+
   const vagasOrdenadas = useMemo(
     () => [...vagas].sort((a, b) => a.cargo.localeCompare(b.cargo, 'pt-BR', { sensitivity: 'base' })),
     [vagas],
@@ -120,6 +124,12 @@ export const CareerForm: React.FC = () => {
       setLoading(false);
       return;
     }
+    const faltando = perguntasVaga.find((q) => !(respostas[q.id] || '').trim());
+    if (faltando) {
+      setError('Responda todas as perguntas da vaga escolhida.');
+      setLoading(false);
+      return;
+    }
     if (!arquivo) {
       setError('Anexe seu currículo em PDF, DOC ou DOCX.');
       setLoading(false);
@@ -149,7 +159,8 @@ export const CareerForm: React.FC = () => {
           ? `${OUTRA_AREA}: ${formData.outraArea.trim()}`
           : formData.areaInteresse,
         vagaId: formData.vagaId,
-        vagaTitulo: vagas.find((v) => v.id === formData.vagaId)?.cargo || '',
+        vagaTitulo: vagaSelecionada?.cargo || '',
+        respostasVaga: perguntasVaga.map((q) => ({ id: q.id, pergunta: q.texto, resposta: (respostas[q.id] || '').trim() })),
         mensagem: formData.mensagem,
         termoAceito: formData.termoAceito,
         curriculo: arquivo,
@@ -165,6 +176,7 @@ export const CareerForm: React.FC = () => {
         setSucesso(true);
         setFormData({ nome: '', email: '', telefone: '', areaInteresse: '', outraArea: '', vagaId: '', mensagem: '', termoAceito: false });
         setArquivo(null);
+        setRespostas({});
       } else {
         setError('Não foi possível enviar sua candidatura. Verifique se o currículo é PDF, DOC ou DOCX (até 10MB), com nome simples, e tente novamente.');
       }
@@ -313,13 +325,33 @@ export const CareerForm: React.FC = () => {
             <label htmlFor="vagaId" className={LABEL_CLASS}>
               Vaga de Interesse
             </label>
-            <select id="vagaId" name="vagaId" value={formData.vagaId} onChange={handleChange} className="career-field career-select">
+            <select id="vagaId" name="vagaId" value={formData.vagaId} onChange={(e) => { setRespostas({}); handleChange(e); }} className="career-field career-select">
               <option value="" className="bg-white text-zinc-900">Banco de Talentos</option>
               {vagasOrdenadas.map((v) => (
                 <option key={v.id} value={v.id} className="bg-white text-zinc-900">{v.cargo}{v.local ? ` — ${v.local}` : ''}</option>
               ))}
             </select>
           </div>
+
+          {perguntasVaga.length > 0 && (
+            <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-4 sm:p-5 space-y-4">
+              <p className="text-xs font-sans text-zinc-600">Algumas perguntas rápidas sobre esta vaga:</p>
+              {perguntasVaga.map((q) => (
+                <div key={q.id}>
+                  <label htmlFor={`perg-${q.id}`} className={LABEL_CLASS}>{q.texto} *</label>
+                  {q.tipo === 'sim_nao' ? (
+                    <select id={`perg-${q.id}`} value={respostas[q.id] || ''} onChange={(e) => setRespostas((r) => ({ ...r, [q.id]: e.target.value }))} className="career-field career-select" required>
+                      <option value="">Selecione...</option>
+                      <option value="Sim">Sim</option>
+                      <option value="Não">Não</option>
+                    </select>
+                  ) : (
+                    <textarea id={`perg-${q.id}`} value={respostas[q.id] || ''} onChange={(e) => setRespostas((r) => ({ ...r, [q.id]: e.target.value }))} maxLength={1000} rows={2} className="career-field career-textarea" required />
+                  )}
+                </div>
+              ))}
+            </div>
+          )}
 
           <div>
             <label htmlFor="mensagem" className={LABEL_CLASS}>
