@@ -67,6 +67,18 @@ export const CareerForm: React.FC = () => {
       e.target.value = '';
       return;
     }
+    if (file && !/\.(pdf|docx?)$/i.test(file.name)) {
+      setError('O currículo deve ser um arquivo PDF, DOC ou DOCX. Se o nome do arquivo tiver caracteres estranhos, renomeie e tente de novo.');
+      setArquivo(null);
+      e.target.value = '';
+      return;
+    }
+    if (file && file.name.length > 120) {
+      setError('O nome do arquivo está muito longo. Renomeie para um nome mais curto (até 120 caracteres) e anexe de novo.');
+      setArquivo(null);
+      e.target.value = '';
+      return;
+    }
     setError(null);
     setArquivo(file);
   };
@@ -154,7 +166,7 @@ export const CareerForm: React.FC = () => {
         setFormData({ nome: '', email: '', telefone: '', areaInteresse: '', outraArea: '', vagaId: '', mensagem: '', termoAceito: false });
         setArquivo(null);
       } else {
-        setError('Não foi possível enviar sua candidatura. Tente novamente.');
+        setError('Não foi possível enviar sua candidatura. Verifique se o currículo é PDF, DOC ou DOCX (até 10MB), com nome simples, e tente novamente.');
       }
     } catch {
       setError('Falha na comunicação com o servidor.');
