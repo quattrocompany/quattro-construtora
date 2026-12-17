@@ -1,30 +1,14 @@
 // src/pages/TrabalheConosco.tsx
 import React from 'react';
 import { Link } from 'react-router-dom';
-import { ChevronRight, HardHat, GraduationCap, HeartHandshake, TrendingUp } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import { CareerForm } from '../components/CareerForm';
 
 const BENEFICIOS = [
-  {
-    icon: HardHat,
-    titulo: 'Obras que desafiam',
-    desc: 'Grandes projetos industriais, logísticos, corporativos e residenciais.',
-  },
-  {
-    icon: GraduationCap,
-    titulo: 'Sempre aprendendo',
-    desc: 'Capacitação técnica e de segurança para toda a equipe.',
-  },
-  {
-    icon: HeartHandshake,
-    titulo: 'Gente que respeita gente',
-    desc: 'Mais de 15 anos de ética e valorização de quem constrói.',
-  },
-  {
-    icon: TrendingUp,
-    titulo: 'Cresça com a gente',
-    desc: 'Reconhecimento e oportunidades reais de crescer na empresa.',
-  },
+  { titulo: 'Obras que desafiam', desc: 'Industrial, logística, corporativa e residencial.' },
+  { titulo: 'Sempre aprendendo', desc: 'Capacitação técnica e de segurança.' },
+  { titulo: 'Gente que respeita gente', desc: 'Mais de 15 anos de ética e respeito.' },
+  { titulo: 'Cresça com a gente', desc: 'Oportunidade real de crescimento.' },
 ];
 
 export const TrabalheConosco: React.FC = () => {
@@ -77,36 +61,28 @@ export const TrabalheConosco: React.FC = () => {
           </div>
 
           {/* BENEFÍCIOS DIREITA */}
-          <div className="min-w-0 lg:col-span-5 flex flex-col gap-8 lg:self-start lg:sticky lg:top-32">
-            <div className="space-y-3">
-              <span className="inline-block bg-amber-500 text-zinc-950 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-md w-fit font-['Montserrat']">
+          <div className="min-w-0 lg:col-span-5 lg:self-start lg:sticky lg:top-32">
+            <div className="rounded-3xl bg-zinc-950 text-white p-7 sm:p-10">
+              <span className="text-xs font-semibold uppercase tracking-[0.2em] text-amber-500">
                 Carreira na Quattro
               </span>
-              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-zinc-950 font-['Montserrat'] leading-[1.12] tracking-tight">
-                Por Que Trabalhar com a Gente
+              <h2 className="mt-3 text-2xl sm:text-3xl font-extrabold leading-[1.12] tracking-tight">
+                Por que trabalhar <span className="text-amber-500">com a gente</span>
               </h2>
-            </div>
 
-            <div className="flex flex-col divide-y divide-zinc-200/80">
-              {BENEFICIOS.map((b, idx) => {
-                const Icon = b.icon;
-                return (
-                  <div key={idx} className="group flex items-center gap-5 py-9 sm:py-10 first:pt-0 last:pb-0">
-                    <div className="flex items-center justify-center w-16 h-16 bg-amber-500 text-zinc-950 rounded-2xl shrink-0 shadow-md shadow-amber-500/30 transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110">
-                      <Icon className="w-8 h-8" strokeWidth={2} />
+              <ol className="mt-8 divide-y divide-white/10">
+                {BENEFICIOS.map((b, idx) => (
+                  <li key={b.titulo} className="flex items-baseline gap-5 py-5 first:pt-0 last:pb-0">
+                    <span className="w-9 shrink-0 text-2xl font-extrabold tabular-nums text-amber-500/90">
+                      {String(idx + 1).padStart(2, '0')}
+                    </span>
+                    <div className="min-w-0">
+                      <h3 className="text-lg font-bold leading-snug">{b.titulo}</h3>
+                      <p className="mt-0.5 text-sm text-zinc-400 font-sans">{b.desc}</p>
                     </div>
-
-                    <div className="space-y-1.5">
-                      <h3 className="text-lg sm:text-xl font-extrabold text-zinc-950 font-['Montserrat'] leading-snug">
-                        {b.titulo}
-                      </h3>
-                      <p className="text-base text-zinc-600 font-sans leading-snug">
-                        {b.desc}
-                      </p>
-                    </div>
-                  </div>
-                );
-              })}
+                  </li>
+                ))}
+              </ol>
             </div>
           </div>
 
