@@ -84,7 +84,7 @@ export const TrabalheConosco: React.FC = () => {
             </ol>
 
             <p className="mt-2 pt-6 border-t border-zinc-200 text-sm text-zinc-600 font-sans leading-relaxed">
-              Não encontrou uma vaga para você? Envie seu currículo para o <strong className="text-zinc-950 font-semibold">Banco de Talentos</strong> e fale com a gente quando surgir a oportunidade.
+              Não encontrou uma vaga para você? Cadastre seu currículo em nosso <strong className="text-zinc-950 font-semibold">Banco de Talentos</strong> e quando surgir a oportunidade entraremos em contato com você!
             </p>
           </div>
 
