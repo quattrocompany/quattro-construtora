@@ -4,7 +4,7 @@
 // está em firestore.rules e storage.rules (veja SEGURANCA.md) — a tela de login
 // sozinha não protege nada, por isso nenhuma senha existe neste arquivo.
 import React, { useState, useEffect, useRef, useLayoutEffect } from 'react';
-import { signInWithEmailAndPassword, signOut, onAuthStateChanged, type User } from 'firebase/auth';
+import { signInWithEmailAndPassword, sendPasswordResetEmail, signOut, onAuthStateChanged, type User } from 'firebase/auth';
 import { doc, getDoc, setDoc } from 'firebase/firestore';
 import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
 import {
@@ -187,6 +187,9 @@ select.inp { padding-right: 28px; }
 .login-card { width: 100%; max-width: 380px; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 30px; display: flex; flex-direction: column; gap: 16px; }
 .login-card img { width: 190px; height: auto; display: block; }
 .login-card p.sub2 { color: var(--muted); margin-top: -4px; font-size: 13px; }
+.login-ok { color: #166534; font-size: 13px; background: #dcfce7; padding: 8px 10px; border-radius: 7px; }
+.login-link { background: none; border: 0; color: var(--muted); font-size: 13px; text-decoration: underline; cursor: pointer; padding: 0; align-self: center; }
+.login-link:hover { color: var(--text, #111); }
 .login-err { color: var(--danger); font-size: 13px; background: var(--danger-soft); padding: 8px 10px; border-radius: 7px; }
 .adm-loading { min-height: 100vh; display: flex; align-items: center; justify-content: center; background: #f4f4f1; color: #6f6e68; font-family: 'Inter', system-ui, sans-serif; gap: 10px; position: relative; z-index: 200; }
 .adm-fail { max-width: 460px; margin: 18vh auto 0; background: #fff; border: 1px solid var(--line); border-radius: 12px; padding: 26px; display: flex; flex-direction: column; gap: 12px; }
@@ -612,6 +615,7 @@ export function Admin() {
   const [password, setPassword] = useState('');
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
+  const [resetMsg, setResetMsg] = useState('');
 
   // ---------- dados ----------
   const [loadState, setLoadState] = useState<'idle' | 'loading' | 'ok' | 'error'>('idle');
@@ -706,6 +710,19 @@ export function Admin() {
         : c === 'auth/network-request-failed' ? 'Sem conexão com a internet.'
         : 'Usuário ou senha incorretos.');
     } finally { setLoggingIn(false); }
+  };
+  // Recuperar acesso: o Firebase envia o link de redefinição de senha para o e-mail da conta.
+  const handleReset = async () => {
+    setLoginError(''); setResetMsg('');
+    const id = loginUser.trim();
+    if (!id) { setLoginError('Digite seu usuário ou e-mail acima e clique em "Esqueci minha senha".'); return; }
+    const email = id.includes('@') ? id : `${id}@${LOGIN_DOMAIN}`;
+    try { await sendPasswordResetEmail(auth, email); } catch (err: any) {
+      if (err?.code === 'auth/too-many-requests') { setLoginError('Muitas tentativas. Aguarde alguns minutos e tente de novo.'); return; }
+      if (err?.code === 'auth/network-request-failed') { setLoginError('Sem conexão com a internet.'); return; }
+      // demais erros (e-mail inexistente etc.): resposta igual, para não revelar quais contas existem
+    }
+    setResetMsg(`Se existir uma conta para ${email}, enviamos um link para criar uma nova senha. Verifique também o spam.`);
   };
   const doLogout = async () => { await signOut(auth); setLoadState('idle'); };
   const handleLogout = () => {
@@ -842,7 +859,9 @@ export function Admin() {
           <Field label="Usuário ou e-mail"><input className="inp" type="text" value={loginUser} onChange={(e) => setLoginUser(e.target.value)} required autoComplete="username" autoFocus /></Field>
           <Field label="Senha"><input className="inp" type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="current-password" /></Field>
           {loginError && <div className="login-err" role="alert">{loginError}</div>}
+          {resetMsg && <div className="login-ok" role="status">{resetMsg}</div>}
           <button type="submit" className="btn primary" disabled={loggingIn}>{loggingIn && <Loader2 size={15} className="spin" />} Entrar</button>
+          <button type="button" className="login-link" onClick={handleReset}>Esqueci minha senha / recuperar acesso</button>
         </form>
       </div>
     );
