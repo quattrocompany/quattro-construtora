@@ -103,7 +103,7 @@ export const BlogIndex: React.FC = () => {
                 const postDate = formatarData(post.date);
 
                 return (
-                  <div key={post.slug} className="bg-white border border-zinc-200/80 rounded-3xl overflow-hidden group hover:shadow-xl hover:border-amber-500/40 transition-all duration-300 flex flex-col h-full">
+                  <Link key={post.slug} to={`/blog/${post.slug}`} aria-label={post.title} className="bg-white border border-zinc-200/80 rounded-3xl overflow-hidden group hover:shadow-xl hover:border-amber-500/40 transition-all duration-300 flex flex-col h-full focus-visible:outline focus-visible:outline-2 focus-visible:outline-amber-500">
                     <div className="aspect-video overflow-hidden border-b border-zinc-100">
                       <img src={post.coverImage} onError={(e) => { const t = e.currentTarget; if (!t.dataset.fb) { t.dataset.fb = "1"; t.src = "/img/QuemSomos_3321.jpg"; } }} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
@@ -126,15 +126,12 @@ export const BlogIndex: React.FC = () => {
                         {post.excerpt}
                       </p>
                       
-                      <Link 
-                        to={`/blog/${post.slug}`} 
-                        className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900 group-hover:text-amber-600 transition-colors mt-auto font-['Montserrat']"
-                      >
+                      <span className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-zinc-900 group-hover:text-amber-600 transition-colors mt-auto font-['Montserrat']">
                         <span>Ler Artigo</span>
                         <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
-                      </Link>
+                      </span>
                     </div>
-                  </div>
+                  </Link>
                 );
               })}
             </div>
