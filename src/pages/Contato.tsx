@@ -2,7 +2,7 @@
 import { useImagens } from '../lib/siteContent';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Clock, HelpCircle, ChevronRight, ArrowRight, Briefcase } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, HelpCircle, ChevronRight, ArrowRight } from 'lucide-react';
 import { LeadForm } from '../components/LeadForm';
 import { FAQS_PADRAO, getFaqs, type FaqPublico } from '../lib/faq';
 import { useContato, hrefTelefone, hrefMapa } from '../lib/siteContent';
@@ -155,7 +155,6 @@ export const Contato: React.FC = () => {
                 {vagas.map((v) => (
                   <li key={v.id}>
                     <Link to={`/trabalhe-conosco?vaga=${v.id}#formulario-carreira`} className="group flex items-center gap-5 py-5 hover:bg-white/60 px-2 -mx-2 rounded-xl transition-colors">
-                      <span className="w-11 h-11 rounded-full bg-amber-500/20 text-amber-600 flex items-center justify-center shrink-0"><Briefcase className="w-5 h-5" /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-base sm:text-lg font-extrabold leading-snug group-hover:text-amber-600 transition-colors">{v.cargo}</span>
                         <span className="block text-xs text-zinc-600 font-sans mt-1">{[v.area, v.local].filter(Boolean).join(' · ')}</span>
