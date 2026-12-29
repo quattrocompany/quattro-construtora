@@ -51,7 +51,7 @@ export const BlogPost: React.FC = () => {
     <div className="w-full bg-white text-zinc-900 font-['Inter',sans-serif]">
       <div className="relative pt-32 pb-20 lg:pt-48 lg:pb-32 bg-zinc-950 overflow-hidden">
         <div className="absolute inset-0 z-0">
-          <img src={post.coverImage} alt="" className="w-full h-full object-cover opacity-20" />
+          <img src={post.coverImage} onError={(e) => { const t = e.currentTarget; if (!t.dataset.fb) { t.dataset.fb = "1"; t.src = "/img/QuemSomos_3321.jpg"; } }} alt="" className="w-full h-full object-cover opacity-20" />
           <div className="absolute inset-0 bg-gradient-to-t from-zinc-950 via-zinc-950/80 to-transparent" />
         </div>
         

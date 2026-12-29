@@ -105,7 +105,7 @@ export const BlogIndex: React.FC = () => {
                 return (
                   <div key={post.slug} className="bg-white border border-zinc-200/80 rounded-3xl overflow-hidden group hover:shadow-xl hover:border-amber-500/40 transition-all duration-300 flex flex-col h-full">
                     <div className="aspect-video overflow-hidden border-b border-zinc-100">
-                      <img src={post.coverImage} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <img src={post.coverImage} onError={(e) => { const t = e.currentTarget; if (!t.dataset.fb) { t.dataset.fb = "1"; t.src = "/img/QuemSomos_3321.jpg"; } }} alt={post.title} className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                     
                     <div className="p-7 sm:p-8 flex flex-col flex-1">

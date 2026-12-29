@@ -14,19 +14,29 @@ const slugify = (s: string) =>
 const semTags = (html: string) =>
   html.replace(/<[^>]*>/g, ' ').replace(/&nbsp;/g, ' ').replace(/\s+/g, ' ').trim();
 
+const CAPA_PADRAO = '/img/QuemSomos_3321.jpg';
+
+/** Capas que apontam para o WordPress antigo (wp-content) não existem mais: usa a capa local do mesmo artigo. */
+const capaValida = (url: string, slug: string): string => {
+  if (!url) return blogPostsEstaticos.find((b) => b.slug === slug)?.coverImage || CAPA_PADRAO;
+  if (/\/wp-(content|includes)\//i.test(url)) return blogPostsEstaticos.find((b) => b.slug === slug)?.coverImage || CAPA_PADRAO;
+  return url;
+};
+
 /** Converte um artigo salvo pelo /admin (campo capaImage) para o formato BlogPost usado nas páginas. */
 const doCms = (p: any): BlogPost => {
   const title = String(p?.title ?? '');
   const content = String(p?.content ?? '');
   const texto = semTags(content);
   const excerpt = String(p?.excerpt ?? '').trim() || (texto.length > 180 ? `${texto.slice(0, 180)}…` : texto);
+  const slug = slugify(String(p?.slug ?? '') || title);
   return {
     id: p?.id !== undefined ? String(p.id) : undefined,
-    slug: slugify(String(p?.slug ?? '') || title),
+    slug,
     title,
     excerpt,
     content,
-    coverImage: String(p?.capaImage || p?.coverImage || ''),
+    coverImage: capaValida(String(p?.capaImage || p?.coverImage || ''), slug),
     author: String(p?.author ?? ''),
     date: String(p?.date ?? ''),
     published: p?.published !== false,
