@@ -303,7 +303,7 @@ export const QuemSomos: React.FC = () => {
       {/* 1. HERO SECTION */}
       <section className="relative w-full min-h-[85vh] flex items-center bg-zinc-950 text-white pt-36 md:pt-44 pb-16 overflow-hidden border-b border-zinc-800 font-['Montserrat']">
         <div className="absolute inset-0 w-full h-full z-0 overflow-hidden">
-          <img
+          <img loading="lazy" decoding="async"
             src={hero.bgImage}
             alt="Quattro Construtora - Quem Somos"
             className="w-full h-full object-cover object-center"
@@ -311,7 +311,7 @@ export const QuemSomos: React.FC = () => {
         </div>
 
         <div className="absolute inset-0 w-full h-full z-10 pointer-events-none overflow-hidden flex items-center justify-end">
-          <img
+          <img loading="lazy" decoding="async"
             src={img.grafismoQuem}
             alt=""
             className="w-[80%] sm:w-[60%] lg:w-[45%] max-w-3xl h-auto object-contain object-right opacity-20 mix-blend-multiply"
@@ -513,7 +513,7 @@ export const QuemSomos: React.FC = () => {
                     }`}
                   >
                     <div className="flex-1 rounded-lg overflow-hidden relative group">
-                      <img 
+                      <img loading="lazy" decoding="async" 
                         src={imgsObras[idx]?.[0] || setor.images?.[0]?.src} 
                         alt={`Obra principal ${setor.title}`}
                         className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
@@ -521,14 +521,14 @@ export const QuemSomos: React.FC = () => {
                     </div>
                     <div className="h-[35%] flex gap-2 sm:gap-3">
                       <div className="flex-1 rounded-lg overflow-hidden relative group">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={imgsObras[idx]?.[1] || setor.images?.[1]?.src} 
                           alt={`Detalhe 1 ${setor.title}`}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
                         />
                       </div>
                       <div className="flex-1 rounded-lg overflow-hidden relative group">
-                        <img 
+                        <img loading="lazy" decoding="async" 
                           src={imgsObras[idx]?.[2] || setor.images?.[2]?.src} 
                           alt={`Detalhe 2 ${setor.title}`}
                           className="absolute inset-0 w-full h-full object-cover group-hover:scale-105 transition-transform duration-700" 
@@ -657,7 +657,7 @@ export const QuemSomos: React.FC = () => {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 items-stretch">
                 <div className="bg-white border border-zinc-200/80 p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-6">
                   <div className="h-16 flex items-center justify-center sm:justify-start">
-                    <img 
+                    <img loading="lazy" decoding="async" 
                       src={qualidade.seloPbqph} 
                       alt="Selo PBQP-H Nível A" 
                       className="max-h-full max-w-full object-contain"
@@ -675,7 +675,7 @@ export const QuemSomos: React.FC = () => {
 
                 <div className="bg-white border border-zinc-200/80 p-6 sm:p-8 rounded-2xl shadow-sm hover:shadow-md transition-all duration-300 flex flex-col justify-between space-y-6">
                   <div className="h-24 flex items-center justify-center sm:justify-start">
-                    <img 
+                    <img loading="lazy" decoding="async" 
                       src={qualidade.seloIso} 
                       alt="Selo ISO 9001 - certificação CBG Certificadora Brasileira de Gestão" 
                       className="max-h-full max-w-full object-contain"
@@ -925,7 +925,7 @@ export const QuemSomos: React.FC = () => {
             <div className="hidden md:flex justify-center md:justify-end pointer-events-none">
               <div className="relative -mt-40 md:-mt-48 lg:-mt-32 xl:-mt-40">
                 <div className="w-72 h-72 md:w-80 md:h-80 lg:w-[380px] lg:h-[380px] xl:w-[440px] xl:h-[440px] rounded-full border-4 border-amber-500 overflow-hidden shadow-2xl bg-zinc-900">
-                  <img 
+                  <img loading="lazy" decoding="async" 
                     src={img.circuloQuem} 
                     alt="Engenharia Quattro Construtora" 
                     className="w-full h-full object-cover object-center"

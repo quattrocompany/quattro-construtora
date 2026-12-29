@@ -129,7 +129,7 @@ export const Sectors_Home: React.FC = () => {
                 index === activeSector ? 'opacity-100 z-0' : 'opacity-0 z-0'
               }`}
             >
-              <img
+              <img loading="lazy" decoding="async"
                 src={setor.image}
                 alt={setor.title}
                 className="w-full h-full object-cover object-center"

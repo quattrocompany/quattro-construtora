@@ -320,7 +320,36 @@ const VID_TYPES: Record<string, string> = { 'video/mp4': 'mp4', 'video/webm': 'w
 const MAX_IMG = 10 * 1024 * 1024;
 const MAX_VID = 60 * 1024 * 1024;
 
-async function uploadFile(file: File, folder: string, allowVideo: boolean): Promise<string> {
+
+// Otimiza a imagem antes do envio: corta (cover) na proporção do campo, reduz e converte para WebP.
+type Preset = { w: number; h?: number };
+const PRESETS = {
+  hero: { w: 1920, h: 1080 }, fundo: { w: 1920, h: 1080 }, capaObra: { w: 1200, h: 800 }, cartao: { w: 900, h: 675 },
+  blogCapa: { w: 1200, h: 675 }, livre: { w: 1600 }, selo: { w: 500 },
+} satisfies Record<string, Preset>;
+async function otimizarImagem(file: File, p: Preset): Promise<File> {
+  if (file.type === 'image/gif') return file;
+  try {
+    const bmp = await createImageBitmap(file);
+    let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height, tw: number, th: number;
+    if (p.h) {
+      const alvo = p.w / p.h, atual = bmp.width / bmp.height;
+      if (atual > alvo) { sw = Math.round(bmp.height * alvo); sx = Math.round((bmp.width - sw) / 2); }
+      else { sh = Math.round(bmp.width / alvo); sy = Math.round((bmp.height - sh) / 2); }
+      tw = Math.min(p.w, sw); th = Math.round(tw / alvo);
+    } else { tw = Math.min(p.w, sw); th = Math.round(sh * (tw / sw)); }
+    const c = document.createElement('canvas'); c.width = tw; c.height = th;
+    const ctx = c.getContext('2d'); if (!ctx) return file;
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, tw, th);
+    const blob: Blob | null = await new Promise((r) => c.toBlob(r, 'image/webp', 0.8));
+    if (!blob || (blob.size >= file.size && !p.h && tw === bmp.width)) return file;
+    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.webp', { type: 'image/webp' });
+  } catch { return file; }
+}
+
+async function uploadFile(file0: File, folder: string, allowVideo: boolean, preset?: Preset): Promise<string> {
+  const file = preset && file0.type in IMG_TYPES ? await otimizarImagem(file0, preset) : file0;
   const isImg = file.type in IMG_TYPES;
   const isVid = allowVideo && file.type in VID_TYPES;
   if (!isImg && !isVid) throw new Error(`"${file.name}": formato não permitido. Use ${allowVideo ? 'JPG, PNG, WebP, AVIF, GIF, MP4 ou WebM' : 'JPG, PNG, WebP, AVIF ou GIF'}.`);
@@ -733,9 +762,9 @@ export function Admin() {
   // ---------- uploads ----------
   const setUp = (key: string, v: boolean) => setUploading((u) => ({ ...u, [key]: v }));
   const upErr = (err: any) => notify('err', err?.code === 'storage/unauthorized' ? 'Sem permissão para enviar arquivos: esta conta não está autorizada (veja SEGURANCA.md).' : errMsg(err));
-  const uploadOne = async (key: string, file: File, folder: string, allowVideo: boolean, apply: (url: string) => void) => {
+  const uploadOne = async (key: string, file: File, folder: string, allowVideo: boolean, apply: (url: string) => void, preset?: Preset) => {
     setUp(key, true);
-    try { const url = await uploadFile(file, folder, allowVideo); apply(url); notify('ok', 'Arquivo enviado. Publique as alterações para ir ao ar.'); }
+    try { const url = await uploadFile(file, folder, allowVideo, preset); apply(url); notify('ok', 'Arquivo enviado. Publique as alterações para ir ao ar.'); }
     catch (err) { upErr(err); } finally { setUp(key, false); }
   };
   const uploadMany = async (key: string, files: File[], folder: string, room: number | undefined, apply: (imgs: Img[]) => void) => {
@@ -743,7 +772,7 @@ export function Admin() {
     const list = room !== undefined ? files.slice(0, room) : files;
     setUp(key, true);
     try {
-      const res = await Promise.allSettled(list.map((f) => uploadFile(f, folder, false)));
+      const res = await Promise.allSettled(list.map((f) => uploadFile(f, folder, false, PRESETS.livre)));
       const ok = res.filter((r): r is PromiseFulfilledResult<string> => r.status === 'fulfilled').map((r) => ({ url: r.value, alt: '' }));
       const bad = res.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
       if (ok.length) apply(ok);
@@ -949,9 +978,9 @@ export function Admin() {
                     </div>
                     <div className="img-grid">
                       <ImageField label="Mídia desktop" inputKey={`d${m.id}`} url={m.desktopUrl} onUrl={(v) => p('desktopUrl', v)} busy={up(`hd${m.id}`)} allowVideo
-                        onPick={(f) => uploadOne(`hd${m.id}`, f, 'home', true, (url) => setHome((h) => setIn(h, ['hero', 'mediaList'], h.hero.mediaList.map((x) => (x.id === m.id ? { ...x, desktopUrl: url } : x)))))} />
+                        onPick={(f) => uploadOne(`hd${m.id}`, f, 'home', true, (url) => setHome((h) => setIn(h, ['hero', 'mediaList'], h.hero.mediaList.map((x) => (x.id === m.id ? { ...x, desktopUrl: url } : x)))), PRESETS.hero)} />
                       <ImageField label="Mídia mobile (opcional)" inputKey={`m${m.id}`} url={m.mobileUrl} onUrl={(v) => p('mobileUrl', v)} busy={up(`hm${m.id}`)} allowVideo
-                        onPick={(f) => uploadOne(`hm${m.id}`, f, 'home', true, (url) => setHome((h) => setIn(h, ['hero', 'mediaList'], h.hero.mediaList.map((x) => (x.id === m.id ? { ...x, mobileUrl: url } : x)))))} />
+                        onPick={(f) => uploadOne(`hm${m.id}`, f, 'home', true, (url) => setHome((h) => setIn(h, ['hero', 'mediaList'], h.hero.mediaList.map((x) => (x.id === m.id ? { ...x, mobileUrl: url } : x)))), PRESETS.livre)} />
                     </div>
                     <span className="sub">Título do slide</span>
                     <Field label="Linha inicial" hint="Primeira palavra do título, acima do destaque. Ex.: ENGENHARIA"><TextIn value={m.line0} onChange={(v) => p('line0', v)} /></Field>
@@ -998,7 +1027,7 @@ export function Admin() {
               <div className="img-grid">
                 {(['img1', 'img2', 'img3'] as const).map((k, i) => (
                   <ImageField key={k} label={`Imagem ${i + 1}`} inputKey={k} url={home.aboutMosaic[k]} onUrl={(v) => H(['aboutMosaic', k], v)} busy={up(`mos${k}`)}
-                    onPick={(f) => uploadOne(`mos${k}`, f, 'home', false, (url) => H(['aboutMosaic', k], url))} />
+                    onPick={(f) => uploadOne(`mos${k}`, f, 'home', false, (url) => H(['aboutMosaic', k], url), PRESETS.livre)} />
                 ))}
               </div>
             </Card>
@@ -1013,7 +1042,7 @@ export function Admin() {
               </div>
               <Field label="Descrição"><AreaIn value={quem.hero.description} onChange={(v) => Q(['hero', 'description'], v)} /></Field>
               <ImageField label="Imagem de fundo" inputKey="qbg" url={quem.hero.bgImage} onUrl={(v) => Q(['hero', 'bgImage'], v)} busy={up('qbg')}
-                onPick={(f) => uploadOne('qbg', f, 'quem-somos', false, (url) => Q(['hero', 'bgImage'], url))} />
+                onPick={(f) => uploadOne('qbg', f, 'quem-somos', false, (url) => Q(['hero', 'bgImage'], url), PRESETS.fundo)} />
             </Card>
             <Card id="sec-manifesto" title="Manifesto institucional">
               <Field label="Título"><TextIn value={quem.manifesto.title} onChange={(v) => Q(['manifesto', 'title'], v)} /></Field>
@@ -1043,9 +1072,9 @@ export function Admin() {
               <Field label="Citação"><AreaIn rows={3} value={quem.qualidade.quote} onChange={(v) => Q(['qualidade', 'quote'], v)} /></Field>
               <div className="img-grid">
                 <ImageField label="Selo PBQP-H" inputKey="spb" url={quem.qualidade.seloPbqph} onUrl={(v) => Q(['qualidade', 'seloPbqph'], v)} busy={up('spb')}
-                  onPick={(f) => uploadOne('spb', f, 'selos', false, (url) => Q(['qualidade', 'seloPbqph'], url))} />
+                  onPick={(f) => uploadOne('spb', f, 'selos', false, (url) => Q(['qualidade', 'seloPbqph'], url), PRESETS.selo)} />
                 <ImageField label="Selo ISO 9001 (CBG)" inputKey="siso" url={quem.qualidade.seloIso} onUrl={(v) => Q(['qualidade', 'seloIso'], v)} busy={up('siso')}
-                  onPick={(f) => uploadOne('siso', f, 'selos', false, (url) => Q(['qualidade', 'seloIso'], url))} />
+                  onPick={(f) => uploadOne('siso', f, 'selos', false, (url) => Q(['qualidade', 'seloIso'], url), PRESETS.selo)} />
               </div>
             </Card>
           </>)}
@@ -1121,7 +1150,7 @@ export function Admin() {
                       <div><button type="button" className="btn sm" onClick={() => patchObra(o.id, { especificacoes: [...o.especificacoes, { label: '', value: '' }] })}><Plus size={14} /> Adicionar linha</button></div>
                     </div>
                     <ImageField label="Imagem de capa" inputKey={`cv${o.id}`} url={o.capaImage} onUrl={(v) => patchObra(o.id, { capaImage: v })} busy={up(`ocv${o.id}`)}
-                      onPick={(f) => uploadOne(`ocv${o.id}`, f, 'obras', false, (url) => patchObra(o.id, { capaImage: url }))} />
+                      onPick={(f) => uploadOne(`ocv${o.id}`, f, 'obras', false, (url) => patchObra(o.id, { capaImage: url }), PRESETS.capaObra)} />
                     <GalleryEditor label="Galeria interna" max={5} items={o.galeriaImages} onChange={(l) => patchObra(o.id, { galeriaImages: l })} busy={up(`og${o.id}`)}
                       onFiles={(files) => uploadMany(`og${o.id}`, files, 'obras', 5 - o.galeriaImages.length, (imgs) => setObras((l) => l.map((x) => (x.id === o.id ? { ...x, galeriaImages: [...x.galeriaImages, ...imgs].slice(0, 5) } : x))))} />
                   </Item>
@@ -1140,7 +1169,7 @@ export function Admin() {
               </div>
               <Field label="Descrição"><AreaIn value={servicos.hero.description} onChange={(v) => SV(['hero', 'description'], v)} /></Field>
               <ImageField label="Imagem de fundo" inputKey="sbg" url={servicos.hero.bgImage} onUrl={(v) => SV(['hero', 'bgImage'], v)} busy={up('sbg')}
-                onPick={(f) => uploadOne('sbg', f, 'servicos', false, (url) => SV(['hero', 'bgImage'], url))} />
+                onPick={(f) => uploadOne('sbg', f, 'servicos', false, (url) => SV(['hero', 'bgImage'], url), PRESETS.fundo)} />
             </Card>
             <Card id="sec-lista" title="Serviços prestados">
               {servicos.lista.map((s, i) => (
@@ -1149,7 +1178,7 @@ export function Admin() {
                   <Field label="Título"><TextIn value={s.title} onChange={(v) => SV(['lista', i, 'title'], v)} /></Field>
                   <Field label="Descrição"><AreaIn rows={2} value={s.desc} onChange={(v) => SV(['lista', i, 'desc'], v)} /></Field>
                   <ImageField label="Imagem do cartão" inputKey={`sv${s.id}`} url={s.image || ''} onUrl={(v) => SV(['lista', i, 'image'], v)} busy={up(`sv${s.id}`)}
-                    onPick={(f) => uploadOne(`sv${s.id}`, f, 'servicos', false, (url) => setServicos((x) => setIn(x, ['lista'], x.lista.map((y) => (y.id === s.id ? { ...y, image: url } : y)))))} />
+                    onPick={(f) => uploadOne(`sv${s.id}`, f, 'servicos', false, (url) => setServicos((x) => setIn(x, ['lista'], x.lista.map((y) => (y.id === s.id ? { ...y, image: url } : y)))), PRESETS.cartao)} />
                   <StringList label="Itens inclusos (entregáveis)" items={s.entregaveis} onChange={(l) => SV(['lista', i, 'entregaveis'], l)} addLabel="Adicionar item" />
                 </Item>
               ))}
@@ -1207,7 +1236,7 @@ export function Admin() {
                   {g.itens.map((it) => (
                     <div key={it.key}>
                       <ImageField label={it.label} inputKey={`im${it.key}`} url={imagens[it.key]} onUrl={(v) => setImagens((x) => ({ ...x, [it.key]: v }))} busy={up(`im${it.key}`)}
-                        onPick={(f) => uploadOne(`im${it.key}`, f, 'imagens', false, (url) => setImagens((x) => ({ ...x, [it.key]: url })))} />
+                        onPick={(f) => uploadOne(`im${it.key}`, f, 'imagens', false, (url) => setImagens((x) => ({ ...x, [it.key]: url })), PRESETS.livre)} />
                       {it.dica && <span className="sub" style={{ display: 'block', marginTop: 4 }}>{it.dica}</span>}
                     </div>
                   ))}
@@ -1237,11 +1266,11 @@ export function Admin() {
                 <Field label="Resumo" hint="Aparece no card da lista do blog. Se ficar vazio, usamos o início do texto."><AreaIn rows={2} value={post.excerpt} onChange={(v) => patchPost(post.id, { excerpt: v })} /></Field>
                 <label className="chk"><input type="checkbox" checked={post.published} onChange={(e) => patchPost(post.id, { published: e.target.checked })} /> Publicado no site (desmarque para guardar como rascunho)</label>
                 <ImageField label="Imagem de capa" inputKey={`bc${post.id}`} url={post.capaImage} onUrl={(v) => patchPost(post.id, { capaImage: v })} busy={up(`bc${post.id}`)}
-                  onPick={(f) => uploadOne(`bc${post.id}`, f, 'blog', false, (url) => patchPost(post.id, { capaImage: url }))} />
+                  onPick={(f) => uploadOne(`bc${post.id}`, f, 'blog', false, (url) => patchPost(post.id, { capaImage: url }), PRESETS.blogCapa)} />
               </Card>
               <Card id="sec-post-texto" title="Texto do artigo" desc="O conteúdo é limpo automaticamente ao publicar (scripts e códigos perigosos são removidos).">
                 <RichEditor key={post.id} value={post.content} onChange={(h) => patchPost(post.id, { content: h })} uploading={up(`bm${post.id}`)}
-                  onPickImage={(f) => new Promise((resolve) => { uploadOne(`bm${post.id}`, f, 'blog', false, (url) => resolve(url)).then(() => resolve(null)); })} />
+                  onPickImage={(f) => new Promise((resolve) => { uploadOne(`bm${post.id}`, f, 'blog', false, (url) => resolve(url), PRESETS.livre).then(() => resolve(null)); })} />
               </Card>
             </>) : <Card title="Nenhum artigo"><p className="note">Clique em "Novo artigo" para começar.</p></Card>}
           </>)}

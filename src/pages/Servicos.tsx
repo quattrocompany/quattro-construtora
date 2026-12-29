@@ -109,7 +109,7 @@ export const Servicos: React.FC = () => {
                   key={servico.id}
                   className="group relative rounded-3xl overflow-hidden aspect-[3/4] shadow-lg shadow-zinc-900/10"
                 >
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={servico.image}
                     alt={servico.title}
                     className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-110"
@@ -290,7 +290,7 @@ export const Servicos: React.FC = () => {
             <div className="hidden md:flex justify-center md:justify-end pointer-events-none">
               <div className="relative -mt-40 md:-mt-48 lg:-mt-32 xl:-mt-40">
                 <div className="w-72 h-72 md:w-80 md:h-80 lg:w-[380px] lg:h-[380px] xl:w-[440px] xl:h-[440px] rounded-full border-4 border-amber-500 overflow-hidden shadow-2xl bg-zinc-900">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={img.circuloServicos}
                     alt="Engenharia Quattro Construtora"
                     className="w-full h-full object-cover object-center"

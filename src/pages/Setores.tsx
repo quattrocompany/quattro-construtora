@@ -199,7 +199,7 @@ export const Setores: React.FC = () => {
 
                     {imagemAtual && (
                       <>
-                        <img
+                        <img loading="lazy" decoding="async"
                           key={`${setor.slug}-${idx}`}
                           src={imagemAtual.url}
                           alt={imagemAtual.alt || setor.title}
@@ -409,7 +409,7 @@ export const Setores: React.FC = () => {
             <div className="hidden md:flex justify-center md:justify-end pointer-events-none">
               <div className="relative -mt-40 md:-mt-48 lg:-mt-32 xl:-mt-40">
                 <div className="w-72 h-72 md:w-80 md:h-80 lg:w-[380px] lg:h-[380px] xl:w-[440px] xl:h-[440px] rounded-full border-4 border-amber-500 overflow-hidden shadow-2xl bg-zinc-900">
-                  <img
+                  <img loading="lazy" decoding="async"
                     src={img.circuloSetores}
                     alt="Engenharia Quattro Construtora"
                     className="w-full h-full object-cover object-center"
@@ -433,7 +433,7 @@ export const Setores: React.FC = () => {
               
               {/* IMAGEM PRINCIPAL COM SETAS */}
               <div className="w-full h-[40vh] lg:h-[55vh] rounded-2xl overflow-hidden relative flex items-center justify-center shrink-0 group">
-                <img 
+                <img loading="lazy" decoding="async" 
                   src={galeriaModal[modalImgIndex]?.url} 
                   alt="Imagem Principal"
                   className="w-full h-full object-contain"
@@ -469,7 +469,7 @@ export const Setores: React.FC = () => {
                         modalImgIndex === idx ? 'border-amber-500 opacity-100' : 'border-transparent opacity-40 hover:opacity-100'
                       }`}
                     >
-                      <img src={img.url} alt="Miniatura" className="w-full h-full object-cover" />
+                      <img loading="lazy" decoding="async" src={img.url} alt="Miniatura" className="w-full h-full object-cover" />
                     </button>
                   ))}
                 </div>
