@@ -196,6 +196,7 @@ export interface Obra {
 // ---------------------------------------------------------------------------
 
 export interface BlogPost {
+  subtitle?: string;
   id?: string; // id do doc no Firestore
   slug: string;
   title: string;

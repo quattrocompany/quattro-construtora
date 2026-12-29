@@ -35,6 +35,7 @@ const doCms = (p: any): BlogPost => {
     slug,
     title,
     excerpt,
+    subtitle: String(p?.subtitle ?? '').trim(),
     content,
     coverImage: capaValida(String(p?.capaImage || p?.coverImage || ''), slug),
     author: String(p?.author ?? ''),

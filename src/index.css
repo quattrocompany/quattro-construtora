@@ -540,3 +540,5 @@ main > * {
 .post-body figure { margin: 1.75rem 0; }
 .post-body figcaption { font-size: 0.85rem; color: #71717a; text-align: center; margin-top: 0.5rem; }
 .post-body [style*="text-align"] { display: block; }
+.post-body > p:first-child { font-size: 1.25rem; line-height: 1.75; color: #18181b; font-weight: 500; }
+.post-body h2::before, .post-body h3::before { content: ""; display: block; width: 2.5rem; height: 3px; background: #f59e0b; margin-bottom: 0.75rem; border-radius: 2px; }

@@ -246,7 +246,7 @@ type Obra = {
   client: string; year: string; destaque: boolean; capaImage: string; galeriaImages: Img[]; especificacoes: { label: string; value: string }[];
   resumo: string; descricaoCompleta: string; [k: string]: any;
 };
-type Post = { id: number; title: string; author: string; date: string; capaImage: string; content: string; slug: string; excerpt: string; published: boolean; [k: string]: any };
+type Post = { id: number; title: string; author: string; date: string; capaImage: string; content: string; slug: string; excerpt: string; subtitle?: string; published: boolean; [k: string]: any };
 type TabId = 'home' | 'quemSomos' | 'setores' | 'servicos' | 'contato' | 'imagens' | 'blog';
 
 // Os padrões (= o que já está no ar) ficam em src/data/siteDefaults.ts, compartilhados com o site.
@@ -289,7 +289,7 @@ const normObra = (o: any): Obra => ({
   especificacoes: (Array.isArray(o?.especificacoes) ? o.especificacoes : []).map((e: any) => ({ label: String(e?.label ?? ''), value: String(e?.value ?? '') })),
   resumo: String(o?.resumo ?? ''), descricaoCompleta: String(o?.descricaoCompleta ?? ''),
 });
-const normPost = (p: any): Post => ({ ...p, id: Number(p?.id) || newId(), title: String(p?.title ?? ''), author: String(p?.author ?? ''), date: String(p?.date ?? ''), capaImage: String(p?.capaImage ?? ''), content: String(p?.content ?? ''), slug: String(p?.slug ?? ''), excerpt: String(p?.excerpt ?? ''), published: p?.published !== false });
+const normPost = (p: any): Post => ({ ...p, id: Number(p?.id) || newId(), title: String(p?.title ?? ''), author: String(p?.author ?? ''), date: String(p?.date ?? ''), capaImage: String(p?.capaImage ?? ''), content: String(p?.content ?? ''), slug: String(p?.slug ?? ''), excerpt: String(p?.excerpt ?? ''), subtitle: String(p?.subtitle ?? ''), published: p?.published !== false });
 // Artigos que já estão no ar (src/data/blogPosts.ts): aparecem no painel enquanto site_data/blog ainda não existe.
 const POSTS_PADRAO = (): Post[] => BLOG_PADRAO.map((b, i) => normPost({ id: Date.now() + i, title: b.title, author: b.author, date: b.date, capaImage: b.coverImage, content: b.content, slug: b.slug, excerpt: b.excerpt, published: b.published }));
 
@@ -841,7 +841,7 @@ export function Admin() {
         const O = obras.map((o) => ({ ...o, slug: slugify(o.slug || o.title), especificacoes: o.especificacoes.filter((x) => x.label.trim() || x.value.trim()) }));
         payload = { setores: S, obras: O }; setSetores(S); setObras(O);
       } else if (activeTab === 'blog') {
-        const P = blog.map((p) => ({ ...p, slug: slugify(p.slug || p.title), excerpt: p.excerpt.trim(), content: sanitizeHtml(p.content) }));
+        const P = blog.map((p) => ({ ...p, slug: slugify(p.slug || p.title), excerpt: p.excerpt.trim(), subtitle: (p.subtitle || '').trim(), content: sanitizeHtml(p.content) }));
         payload = { posts: P }; setBlog(P);
       } else if (activeTab === 'servicos') {
         const S = { ...servicos, lista: servicos.lista.map((x) => ({ ...x, entregaveis: x.entregaveis.map((t) => t.trim()).filter(Boolean) })) };
@@ -1091,7 +1091,7 @@ export function Admin() {
                     }}>Remover</button></>}>
                   <div className="g2">
                     <Field label="Título"><TextIn value={s.title} onChange={(v) => patchSetor(s.id, { title: v })} /></Field>
-                    <Field label="Endereço (slug)" hint={`Usado na URL e na âncora: ${slugify(s.slug || s.title) || 'slug'}`}><TextIn value={s.slug} onChange={(v) => patchSetor(s.id, { slug: v })} /></Field>
+                <Field label="Endereço (slug)" hint={`Usado na URL e na âncora: ${slugify(s.slug || s.title) || 'slug'}`}><TextIn value={s.slug} onChange={(v) => patchSetor(s.id, { slug: v })} /></Field>
                   </div>
                   <Field label="Descrição"><AreaIn value={s.desc} onChange={(v) => patchSetor(s.id, { desc: v })} /></Field>
                   <StringList label="Normas técnicas (etiquetas)" items={s.nbrs} onChange={(l) => patchSetor(s.id, { nbrs: l })} placeholder="Ex.: NBR 15575" addLabel="Adicionar norma" />
@@ -1252,7 +1252,7 @@ export function Admin() {
                 {!blog.length && <option value="">Nenhum artigo ainda</option>}
                 {blog.map((p) => <option key={p.id} value={p.id}>{p.title || '(sem título)'}</option>)}
               </select>
-              <button type="button" className="btn sm" onClick={() => { const id = newId(); setBlog([{ id, title: '', author: '', date: new Date().toISOString().slice(0, 10), capaImage: '', content: '<p></p>', slug: '', excerpt: '', published: true }, ...blog]); setSelPost(id); }}><Plus size={14} /> Novo artigo</button>
+              <button type="button" className="btn sm" onClick={() => { const id = newId(); setBlog([{ id, title: '', author: '', date: new Date().toISOString().slice(0, 10), capaImage: '', content: '<p></p>', slug: '', excerpt: '', subtitle: '', published: true }, ...blog]); setSelPost(id); }}><Plus size={14} /> Novo artigo</button>
               {post && <button type="button" className="btn sm danger" onClick={() => askConfirm('Excluir artigo?', `"${post.title || 'Sem título'}" será removido (só vai ao ar ao publicar).`, 'Excluir', () => { const rest = blog.filter((p) => p.id !== post.id); setBlog(rest); setSelPost(rest[0]?.id ?? null); })}>Excluir</button>}
             </div>
             {post ? (<>
@@ -1262,6 +1262,7 @@ export function Admin() {
                   <Field label="Autor"><TextIn value={post.author} onChange={(v) => patchPost(post.id, { author: v })} /></Field>
                   <Field label="Data"><input className="inp" type="date" value={post.date} onChange={(e) => patchPost(post.id, { date: e.target.value })} /></Field>
                 </div>
+                    <Field label="Subtítulo" hint="Opcional. Aparece logo abaixo do título, no topo do artigo."><TextIn value={post.subtitle || ''} onChange={(v) => patchPost(post.id, { subtitle: v })} /></Field>
                 <Field label="Endereço (slug)" hint={`Usado na URL: /blog/${slugify(post.slug || post.title) || 'endereco-do-artigo'}`}><TextIn value={post.slug} onChange={(v) => patchPost(post.id, { slug: v })} placeholder={slugify(post.title)} /></Field>
                 <Field label="Resumo" hint="Aparece no card da lista do blog. Se ficar vazio, usamos o início do texto."><AreaIn rows={2} value={post.excerpt} onChange={(v) => patchPost(post.id, { excerpt: v })} /></Field>
                 <label className="chk"><input type="checkbox" checked={post.published} onChange={(e) => patchPost(post.id, { published: e.target.checked })} /> Publicado no site (desmarque para guardar como rascunho)</label>
