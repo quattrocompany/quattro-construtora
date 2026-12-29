@@ -52,7 +52,7 @@ export const TrabalheConosco: React.FC = () => {
       </section>
 
       {/* 2. SEÇÃO PRINCIPAL: BENEFÍCIOS + FORMULÁRIO */}
-      <section className="py-16 sm:py-24 bg-[#f8f9f6] border-b border-zinc-200/80 font-['Montserrat']">
+      <section id="formulario-carreira" className="py-16 sm:py-24 bg-[#f8f9f6] border-b border-zinc-200/80 font-['Montserrat'] scroll-mt-24">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-stretch">
 
           {/* FORMULÁRIO ESQUERDA */}

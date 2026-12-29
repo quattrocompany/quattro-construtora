@@ -139,7 +139,7 @@ export const Contato: React.FC = () => {
             <p className="text-sm sm:text-base text-zinc-400 font-sans leading-relaxed max-w-md">
               Veja as vagas abertas e candidate-se. Não encontrou a sua? Cadastre seu currículo no Banco de Talentos.
             </p>
-            <Link to="/trabalhe-conosco" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold uppercase tracking-wider transition-all">
+            <Link to="/trabalhe-conosco#formulario-carreira" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold uppercase tracking-wider transition-all">
               <span>Enviar currículo</span><ArrowRight className="w-4 h-4" />
             </Link>
           </div>
@@ -154,7 +154,7 @@ export const Contato: React.FC = () => {
               <ul className="divide-y divide-zinc-800 border-y border-zinc-800">
                 {vagas.map((v) => (
                   <li key={v.id}>
-                    <Link to={`/trabalhe-conosco?vaga=${v.id}`} className="group flex items-center gap-5 py-5 hover:bg-white/[0.03] px-2 -mx-2 rounded-xl transition-colors">
+                    <Link to={`/trabalhe-conosco?vaga=${v.id}#formulario-carreira`} className="group flex items-center gap-5 py-5 hover:bg-white/[0.03] px-2 -mx-2 rounded-xl transition-colors">
                       <span className="w-11 h-11 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0"><Briefcase className="w-5 h-5" /></span>
                       <span className="min-w-0 flex-1">
                         <span className="block text-base sm:text-lg font-extrabold leading-snug group-hover:text-amber-400 transition-colors">{v.cargo}</span>

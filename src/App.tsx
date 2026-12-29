@@ -35,14 +35,23 @@ const TITULOS: Record<string, string> = {
 const TITULO_PADRAO = 'Quattro Construtora | Engenharia civil de alta performance';
 
 const ScrollToTop: React.FC = () => {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
     window.scrollTo(0, 0);
+    if (hash) {
+      // âncora (#id): espera a página montar e rola até a seção
+      let tentativas = 0;
+      const t = window.setInterval(() => {
+        const el = document.getElementById(decodeURIComponent(hash.slice(1)));
+        if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'start' }); window.clearInterval(t); }
+        else if (++tentativas > 20) window.clearInterval(t);
+      }, 100);
+    }
     const base = pathname.replace(/\/+$/, '') || '/';
     const titulo = TITULOS[base] || (base.startsWith('/blog/') ? 'Blog' : '');
     document.title = titulo ? `${titulo} | Quattro Construtora` : TITULO_PADRAO;
-  }, [pathname]);
+  }, [pathname, hash]);
 
   return null;
 };
