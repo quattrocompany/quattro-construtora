@@ -57,7 +57,14 @@ export const CareerForm: React.FC = () => {
   });
   const [vagas, setVagas] = useState<VagaDivulgada[]>([]);
   const [respostas, setRespostas] = useState<Record<string, string>>({});
-  useEffect(() => { listarVagasDivulgadas('construtora').then(setVagas); }, []);
+  useEffect(() => {
+    listarVagasDivulgadas('construtora').then((lista) => {
+      setVagas(lista);
+      // link direto: /trabalhe-conosco?vaga=<id> já seleciona a vaga
+      const id = new URLSearchParams(window.location.search).get('vaga');
+      if (id && lista.some((v) => v.id === id)) setFormData((d) => ({ ...d, vagaId: id }));
+    });
+  }, []);
   const vagaSelecionada = useMemo(() => vagas.find((v) => v.id === formData.vagaId), [vagas, formData.vagaId]);
   const perguntasVaga = vagaSelecionada?.perguntas ?? [];
 

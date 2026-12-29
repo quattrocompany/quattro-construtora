@@ -2,11 +2,12 @@
 import { useImagens } from '../lib/siteContent';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Phone, Mail, MapPin, Clock, HelpCircle, ChevronRight, ArrowRight } from 'lucide-react';
+import { Phone, Mail, MapPin, Clock, HelpCircle, ChevronRight, ArrowRight, Briefcase } from 'lucide-react';
 import { LeadForm } from '../components/LeadForm';
 import { FAQS_PADRAO, getFaqs, type FaqPublico } from '../lib/faq';
 import { useContato, hrefTelefone, hrefMapa } from '../lib/siteContent';
 import type { ContatoInfo } from '../data/siteDefaults';
+import { listarVagasDivulgadas, type VagaDivulgada } from '../lib/vagasConecta';
 
 const montarCanais = (c: ContatoInfo) => [
   { icon: Phone, titulo: 'Telefone Comercial', info: c.comercialPhone, sub: '', href: hrefTelefone(c.comercialPhone) as string | null },
@@ -21,6 +22,8 @@ export const Contato: React.FC = () => {
   const CANAIS_DIRETOS = montarCanais(contato);
   // Perguntas marcadas em /admin > Contato como "Mostrar também na página Contato".
   const [faqs, setFaqs] = useState<FaqPublico[]>(FAQS_PADRAO);
+  const [vagas, setVagas] = useState<VagaDivulgada[]>([]);
+  useEffect(() => { listarVagasDivulgadas('construtora').then((v) => setVagas([...v].sort((a, b) => a.cargo.localeCompare(b.cargo, 'pt-BR')))); }, []);
   useEffect(() => {
     getFaqs().then(setFaqs);
   }, []);
@@ -128,6 +131,46 @@ export const Contato: React.FC = () => {
       </section>
 
       {/* 3. PERGUNTAS FREQUENTES */}
+      <section id="trabalhe-conosco" className="py-20 sm:py-28 bg-zinc-950 text-white border-b border-zinc-800 font-['Montserrat']">
+        <div className="max-w-[1200px] mx-auto px-6 md:px-12 grid lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] gap-12 lg:gap-20 items-start">
+          <div className="space-y-6 lg:sticky lg:top-32">
+            <span className="inline-block bg-amber-500 text-zinc-950 text-xs font-semibold uppercase tracking-wider px-3 py-1 rounded-md w-fit">Trabalhe Conosco</span>
+            <h2 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold leading-[1.1] tracking-tight">Faça parte<br />do nosso time</h2>
+            <p className="text-sm sm:text-base text-zinc-400 font-sans leading-relaxed max-w-md">
+              Veja as vagas abertas e candidate-se. Não encontrou a sua? Cadastre seu currículo no Banco de Talentos.
+            </p>
+            <Link to="/trabalhe-conosco" className="inline-flex items-center gap-2 px-8 py-4 rounded-xl bg-amber-500 hover:bg-amber-400 text-zinc-950 text-xs font-bold uppercase tracking-wider transition-all">
+              <span>Enviar currículo</span><ArrowRight className="w-4 h-4" />
+            </Link>
+          </div>
+
+          <div>
+            <h3 className="text-xs font-bold uppercase tracking-widest text-zinc-500 mb-2 flex items-center gap-3"><span className="w-6 h-0.5 bg-amber-500" /> Vagas disponíveis</h3>
+            {vagas.length === 0 ? (
+              <p className="py-8 text-sm text-zinc-400 font-sans border-t border-zinc-800">
+                No momento não há vagas abertas. Envie seu currículo para o Banco de Talentos e entraremos em contato quando surgir uma oportunidade.
+              </p>
+            ) : (
+              <ul className="divide-y divide-zinc-800 border-y border-zinc-800">
+                {vagas.map((v) => (
+                  <li key={v.id}>
+                    <Link to={`/trabalhe-conosco?vaga=${v.id}`} className="group flex items-center gap-5 py-5 hover:bg-white/[0.03] px-2 -mx-2 rounded-xl transition-colors">
+                      <span className="w-11 h-11 rounded-full bg-amber-500/10 text-amber-500 flex items-center justify-center shrink-0"><Briefcase className="w-5 h-5" /></span>
+                      <span className="min-w-0 flex-1">
+                        <span className="block text-base sm:text-lg font-extrabold leading-snug group-hover:text-amber-400 transition-colors">{v.cargo}</span>
+                        <span className="block text-xs text-zinc-500 font-sans mt-1">{[v.area, v.local].filter(Boolean).join(' · ')}</span>
+                      </span>
+                      <span className="hidden sm:inline text-[11px] font-bold uppercase tracking-wider text-zinc-400 group-hover:text-amber-400 transition-colors">Candidatar-se</span>
+                      <ArrowRight className="w-4 h-4 text-zinc-500 group-hover:text-amber-400 group-hover:translate-x-1 transition" />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+        </div>
+      </section>
+
       <section className="py-20 sm:py-28 bg-white border-b border-zinc-200/80 font-['Montserrat']">
         <div className="max-w-[1440px] mx-auto px-6 md:px-12 space-y-12">
           <div className="text-center max-w-2xl mx-auto space-y-3">
