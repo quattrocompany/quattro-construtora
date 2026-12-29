@@ -66,3 +66,26 @@ export function sanitizeHtml(html: string): string {
   cleanNode(doc.body);
   return doc.body.innerHTML;
 }
+
+/**
+ * Posts colados como texto simples (sem <p>/<h*>) chegam com quebras de linha soltas.
+ * Aqui cada linha vira parágrafo e linhas curtas, sem pontuação final, viram subtítulo (<h3>).
+ */
+export function formatarPost(html: string): string {
+  if (!html) return '';
+  if (/<(p|h[1-6]|ul|ol|blockquote|table)[\s>]/i.test(html)) return html;
+  const linhas = html
+    .replace(/<\/(div|li)>/gi, '\n')
+    .replace(/<(br|\/?div)\s*\/?>/gi, '\n')
+    .split(/\n+/)
+    .map((l) => l.trim())
+    .filter(Boolean);
+  const texto = (l: string) => l.replace(/<[^>]*>/g, '').trim();
+  return linhas
+    .map((l, i) => {
+      const t = texto(l);
+      const titulo = i > 0 && t.length > 0 && t.length <= 90 && !/[.!?:;,]$/.test(t) && !/^<(img|figure)/i.test(l);
+      return titulo ? `<h3>${l}</h3>` : /^<(img|figure|h[1-6]|ul|ol|hr)/i.test(l) ? l : `<p>${l}</p>`;
+    })
+    .join('');
+}

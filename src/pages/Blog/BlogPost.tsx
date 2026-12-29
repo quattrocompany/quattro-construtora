@@ -5,7 +5,7 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import { ArrowLeft, Calendar, User, Loader2 } from 'lucide-react';
 import type { BlogPost as BlogPostType } from '../../types';
-import { sanitizeHtml } from '../../utils/sanitizeHtml';
+import { sanitizeHtml, formatarPost } from '../../utils/sanitizeHtml';
 import { getPostPorSlug, formatarData } from '../../lib/blog';
 
 export const BlogPost: React.FC = () => {
@@ -73,8 +73,8 @@ export const BlogPost: React.FC = () => {
       <section className="py-16 md:py-24 bg-white/90 backdrop-blur-xs">
         <div className="max-w-[800px] mx-auto px-6">
           <div 
-            className="prose prose-zinc prose-lg max-w-none prose-headings:font-bold prose-a:text-amber-600 prose-img:rounded-2xl [&>p]:mb-6"
-            dangerouslySetInnerHTML={{ __html: sanitizeHtml(post.content) }}
+            className="post-body"
+            dangerouslySetInnerHTML={{ __html: sanitizeHtml(formatarPost(post.content)) }}
           />
         </div>
       </section>
